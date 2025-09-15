@@ -9,9 +9,19 @@ const extractArgsNames = (code) => {
 const createFunction = (code, placeholder) => {
   const [first, rest] = code.split(placeholder);
 
-  const fnBody = rest.replaceAll(/console.log\((.*?)\);/g, "return $1;");
+  const output = [];
 
-  return new Function(...extractArgsNames(first), fnBody);
+  const registerOutput = (outputValue) => output.push(outputValue);
+
+  const fnBody = rest.replaceAll(
+    /console.log\((.*?)\);/g,
+    "registerOutput($1);"
+  );
+
+  return {
+    fn: new Function(...extractArgsNames(first), fnBody),
+    output: () => output,
+  };
 };
 
-export default createFunction;
+export { createFunction };
